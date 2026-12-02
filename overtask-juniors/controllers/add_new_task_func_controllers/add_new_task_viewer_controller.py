@@ -1,0 +1,47 @@
+from customtkinter import CTkLabel, CTkButton
+from controllers.app_controllers.viewer_frame_controller import ViewerFrameController
+from panels.add_new_task_info_panel import AddNewTaskInfoPanel, add_new_task_info_panel_controller
+from controllers.app_controllers.app_state_controller import app_state_controller
+
+# Defining add New Task Viewer Controller class 
+class AddNewTaskViewerController(ViewerFrameController):
+    
+    # Defining AddNewTaskViewerController's constructor function 
+    def __init__(self, viewer_frame):
+        
+        # Inherit viewer_frame from ViewerFrameController class
+        super().__init__(viewer_frame)
+    
+    # Show the AddNewTaskViewer's main title into the viewer frame
+    def show_add_new_task_viewer_title(self):
+        add_new_task_viewer_title = CTkLabel(self.viewer_frame,
+                                                text="YOUR TASKS",
+                                                font=self.fonts["font_size_40"],
+                                                text_color="#FFFFFF")
+            
+        add_new_task_viewer_title.place(relx=0.5, y=50, anchor="center")
+    
+    # Show all button tasks of the actual week by tabs (each one has 4 tasks) 
+    def show_button_tasks_of_the_actual_week(self, all_tasks, all_tabs, tab):
+        self.show_add_new_task_viewer_title()
+        for cycle, task in enumerate(all_tabs[tab]):
+            task_button = CTkButton(
+                self.viewer_frame,
+                width=435,
+                height=60,
+                text=all_tasks[task]["title"],
+                fg_color="#1A2E3A",
+                corner_radius=10,
+                font=self.fonts["font_size_20"],
+                hover_color="#243D4D",
+                state="normal",
+                command=lambda name=task: self.test_buttons(name))
+            task_button.place(x=25, y=(111 + 85 * cycle))
+
+    # This function ensures that the user doesn't create more than 4 task information panels.
+    def test_buttons(self, task_id):
+        if add_new_task_info_panel_controller.number_of_panels < 4:
+            AddNewTaskInfoPanel(task_id)
+            add_new_task_info_panel_controller.number_of_panels += 1
+            app_state_controller.add_new_task_controller_parameters_of_open_task_panel["Disactiver function"]()
+            

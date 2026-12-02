@@ -1,0 +1,16 @@
+# Virtual environment
+venv/
+env/
+ENV/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Code editor configuration
+.vscode/
+.idea/
+
+# Data files
+data/

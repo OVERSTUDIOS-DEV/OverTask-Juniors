@@ -1,0 +1,9 @@
+[project]
+name = "OverTask-Juniors"
+version = "1.0.0b1"
+description = "A desktop task management application built in Python using CustomTkinter, released as an early studio beta"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "customtkinter>=6.0.0",
+]
