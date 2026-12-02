@@ -2,7 +2,7 @@ from .add_new_task_viewer_controller import AddNewTaskViewerController
 from helpers import get_all_task_of_actual_week, classify_tasks_that_are_not_completed
 from itertools import batched
 from panels.add_new_task_panel import AddNewTaskPanel
-from controllers.data_controllers.weekly_data_controller import store_new_task
+from controllers.data_controllers.weekly_data_controller import store_new_task, update_task, delete_task
 from controllers.app_controllers.app_state_controller import app_state_controller
 
 # Defining Add New Task Controller class
@@ -57,4 +57,32 @@ class AddNewTaskController:
             
     # Save and store the new task in weekly_data.json
     def store_new_task_created(self, title, details, deadline, note):
-        store_new_task(title, details, deadline, note)
+        return store_new_task(title, details, deadline, note)
+
+    # Update the editable fields of an existing task and refresh the current view.
+    # The data controller preserves created_date and "is done", so editing a task
+    # does not modify the weekly score. Returns True when the task was updated.
+    def update_task_created(self, task_id, title, details, deadline, note):
+        task_was_updated = update_task(task_id, title, details, deadline, note)
+
+        if task_was_updated:
+            self.refresh_viewer_after_task_change()
+
+        return task_was_updated
+
+    # Permanently delete an existing task and refresh the current view.
+    # The weekly score is recalculated by helpers.py from the remaining tasks, so no
+    # score data is stored or recalculated here. Returns True when the task was deleted.
+    def delete_task_created(self, task_id):
+        task_was_deleted = delete_task(task_id)
+
+        if task_was_deleted:
+            self.refresh_viewer_after_task_change()
+
+        return task_was_deleted
+
+    # Reload the tasks from JSON and redraw the viewer after an edit or a delete.
+    # show_add_new_task_viewer already handles a tab that no longer exists (for example
+    # after deleting the only task of the last tab), falling back to the last valid tab.
+    def refresh_viewer_after_task_change(self):
+        self.show_add_new_task_viewer(app_state_controller.task_tab)
