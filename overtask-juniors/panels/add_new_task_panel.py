@@ -1,44 +1,78 @@
 from customtkinter import CTkOptionMenu, CTkToplevel, CTkLabel, CTkButton, CTkFrame, CTkEntry, CTkTextbox
-from helpers import get_current_year, get_current_month, get_current_day
+from helpers import get_current_year, get_current_month, get_current_day, get_specific_task_of_the_week
 from controllers.app_controllers.app_state_controller import app_state_controller
 
-# AddNewTaskPanel class represents the panel that allows users to add a new task to the application.
+# AddNewTaskPanel class represents the panel that allows users to add or edit a task.
 class AddNewTaskPanel(CTkToplevel):
     
-    # Add New Task Panel Configuration with the specified activater function, updater function, add new task function, protocol function, and fonts.
-    def __init__(self, activater_function, updater_function, add_new_task_function, protocol_function, fonts):
+    # Configure the panel for creation (task_to_edit=None) or edition (task_to_edit="taskN").
+    # In edit mode the fields are preloaded from the existing task and the final action
+    # calls update_task_function(task_id, title, details, deadline, note) instead of the
+    # creation function. The data layer preserves created_date and "is done".
+    def __init__(self, activater_function, updater_function, add_new_task_function, protocol_function, fonts,
+                 task_to_edit=None, update_task_function=None):
         super().__init__(fg_color="#223D4D")
         
         self.activater_function = activater_function
         self.updater_function = updater_function
         self.add_new_task_function = add_new_task_function
+        self.update_task_function = update_task_function
         self.pre_protocol_function = protocol_function
         self.fonts = fonts
         
-        self.title("Add new task")
+        # Edit mode state. task_to_edit is the id ("taskN") of the task being edited.
+        self.task_to_edit_id = task_to_edit
+        self.is_editing = task_to_edit is not None
+        self.task_to_edit = get_specific_task_of_the_week(task_to_edit) if self.is_editing else None
+        
+        self.title("Edit task" if self.is_editing else "Add new task")
         self.geometry("475x450")
         self.resizable(0,0)
         self.focus_force()
         self.protocol("WM_DELETE_WINDOW", self.post_protocol_function)
 
-        # Initialize the parameters for the new task
+        # Initialize the parameters for the new task or preload the edited task
         self.initialize_new_task_parameters()
         
         # Create the main frame of the add new task panel
         self.put_add_new_task_panel_main_frame()
         
-        # Initialize the process of creating a new task
+        # Start the creation/edition process
         self.start_process()
         
     # INITIALIZERS 
     
-    # Initialize the parameters of the new task
+    # Initialize the task fields. In edit mode they are preloaded from weekly_data.json.
     def initialize_new_task_parameters(self):
-        print("step 1")
-        self.task_title = ""
-        self.task_details = ""
-        self.task_deadline = ""
-        self.task_note = ""
+        if self.is_editing:
+            self.task_title = self.task_to_edit["title"]
+            self.task_details = self.task_to_edit["details"]
+            self.task_deadline = self.task_to_edit["deadline"]
+            self.task_note = self.task_to_edit["note"]
+        else:
+            self.task_title = ""
+            self.task_details = ""
+            self.task_deadline = ""
+            self.task_note = ""
+
+    # Split the stored deadline into day, month and year for the option menus.
+    # The app stores deadlines as "DD-MM-YYYY"; "YYYY-MM-DD" is also accepted so an
+    # already existing or manually edited task can still be preloaded correctly.
+    def get_initial_deadline_parts(self):
+        default_parts = (get_current_day(), get_current_month(), get_current_year())
+        if not self.is_editing:
+            return default_parts
+
+        parts = self.task_deadline.split("-")
+        if len(parts) != 3:
+            return default_parts
+
+        if len(parts[0]) == 4:
+            year, month, day = parts
+        else:
+            day, month, year = parts
+
+        return day, month, year
     
     # Initialize the add new task main frame
     def put_add_new_task_panel_main_frame(self):
@@ -77,6 +111,7 @@ class AddNewTaskPanel(CTkToplevel):
                                     font=self.fonts["font_size_14"],
                                     border_width=0,
                                     fg_color="#223D4D")
+        task_title_entry.insert(0, self.task_title)
         task_title_entry.place(relx=0.5, y=90, anchor = "center")
                 
         button_submit_title = CTkButton(self.add_new_task_panel_main_frame,
@@ -105,6 +140,7 @@ class AddNewTaskPanel(CTkToplevel):
                                     font=self.fonts["font_size_14"],
                                     border_width=0,
                                     fg_color="#223D4D")
+        task_details_entry.insert("0.0", self.task_details)
         task_details_entry.place(relx=0.5, y=150, anchor = "center")
                 
         button_submit_details = CTkButton(self.add_new_task_panel_main_frame,
@@ -138,6 +174,18 @@ class AddNewTaskPanel(CTkToplevel):
         
         current_year = get_current_year()
         years = [str(i) for i in range(int(current_year), int(current_year) + 5)]
+
+        # In edit mode use the stored deadline values; in creation mode use today.
+        initial_day, initial_month, initial_year = self.get_initial_deadline_parts()
+        if initial_day not in days:
+            initial_day = current_day
+        if initial_month not in months:
+            initial_month = current_month
+        if not initial_year.isdigit():
+            initial_year = current_year
+        elif initial_year not in years:
+            years.append(initial_year)
+            years.sort()
         
         day_opt = CTkOptionMenu(date_selector_frame,
                                         values=days, width=75,
@@ -147,7 +195,7 @@ class AddNewTaskPanel(CTkToplevel):
                                         dropdown_font=self.fonts["font_size_14"],
                                         dropdown_fg_color="#223D4D",
                                         dropdown_hover_color="#3D5B6C")
-        day_opt.set(current_day)
+        day_opt.set(initial_day)
         day_opt.pack(side="left", padx=5)
                 
                 
@@ -159,7 +207,7 @@ class AddNewTaskPanel(CTkToplevel):
                                         dropdown_font=self.fonts["font_size_14"],
                                         dropdown_fg_color="#223D4D",
                                         dropdown_hover_color="#3D5B6C")
-        month_opt.set(current_month)
+        month_opt.set(initial_month)
         month_opt.pack(side="left", padx=5)
 
         year_opt = CTkOptionMenu(date_selector_frame,
@@ -170,7 +218,7 @@ class AddNewTaskPanel(CTkToplevel):
                                         dropdown_font=self.fonts["font_size_14"],
                                         dropdown_fg_color="#223D4D",
                                         dropdown_hover_color="#3D5B6C")
-        year_opt.set(current_year)
+        year_opt.set(initial_year)
         year_opt.pack(side="left", padx=5)
                 
         button_submit_deadline = CTkButton(self.add_new_task_panel_main_frame,
@@ -199,6 +247,7 @@ class AddNewTaskPanel(CTkToplevel):
                                     font=self.fonts["font_size_14"],
                                     border_width=0,
                                     fg_color="#223D4D")
+        task_note_entry.insert("0.0", self.task_note)
         task_note_entry.place(relx=0.5, y=150, anchor = "center")
                 
         button_submit_note = CTkButton(self.add_new_task_panel_main_frame,
@@ -225,11 +274,23 @@ class AddNewTaskPanel(CTkToplevel):
         self.clean_panel()
         next_function()
     
-    # Finalize the new task creation process
+    # Finalize the creation or edition process.
+    # Creation stores a new task; edition calls update_task_created with the task id
+    # so created_date and "is done" are preserved by the data layer.
     def finalize_task_creation(self):
-        self.add_new_task_function(self.task_title, self.task_details, self.task_deadline, self.task_note)
+        if self.is_editing:
+            self.update_task_function(self.task_to_edit_id,
+                                      self.task_title,
+                                      self.task_details,
+                                      self.task_deadline,
+                                      self.task_note)
+        else:
+            self.add_new_task_function(self.task_title, self.task_details, self.task_deadline, self.task_note)
+
         self.activater_function()
-        self.updater_function(app_state_controller.task_tab_int)
+        # Refresh the viewer again after the modal closes. The controller already
+        # refreshes after an update; doing it here also covers the creation flow.
+        self.updater_function(app_state_controller.task_tab)
         app_state_controller.change_app_tab("Add new task viewer")
         app_state_controller.task_panel_is_active = False
         
@@ -243,5 +304,5 @@ class AddNewTaskPanel(CTkToplevel):
     # This function will ativate if the add new task panel is closed
     def post_protocol_function(self):
         self.pre_protocol_function()
-        self.updater_function(app_state_controller.task_tab_int)
+        self.updater_function(app_state_controller.task_tab)
         self.destroy()

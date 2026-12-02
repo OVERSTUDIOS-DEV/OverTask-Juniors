@@ -40,8 +40,18 @@ class AddNewTaskViewerController(ViewerFrameController):
 
     # This function ensures that the user doesn't create more than 4 task information panels.
     def test_buttons(self, task_id):
+        # If a panel is already open for this task, focus it instead of creating a
+        # duplicate. This keeps one window per task id and avoids stale references.
+        existing_panel = add_new_task_info_panel_controller.get_open_panel(task_id)
+        if existing_panel is not None:
+            existing_panel.deiconify()
+            existing_panel.lift()
+            existing_panel.focus_force()
+            return
+
         if add_new_task_info_panel_controller.number_of_panels < 4:
-            AddNewTaskInfoPanel(task_id)
+            new_panel = AddNewTaskInfoPanel(task_id)
+            add_new_task_info_panel_controller.register_panel(task_id, new_panel)
             add_new_task_info_panel_controller.number_of_panels += 1
             app_state_controller.add_new_task_controller_parameters_of_open_task_panel["Disactiver function"]()
             

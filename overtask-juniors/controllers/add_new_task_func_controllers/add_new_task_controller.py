@@ -21,6 +21,31 @@ class AddNewTaskController:
     def initialize_add_new_task_panel(self, protocol_function, activater_function):
         app_state_controller.app_tab = "add_new_task_panel"
         self.add_new_task_panel = AddNewTaskPanel(activater_function ,self.show_add_new_task_viewer, self.store_new_task_created, protocol_function, self.fonts)
+
+    # Open AddNewTaskPanel in edit mode for an existing task.
+    # It reuses the modal callbacks stored when the add-new-task flow was opened, so
+    # closing the edit panel restores the main menu and the task viewer exactly like
+    # the creation panel. Returns False if the callbacks are not available.
+    def open_edit_task_panel(self, task_id):
+        panel_callbacks = app_state_controller.add_new_task_controller_parameters_of_open_task_panel
+        required_callbacks = ("Protocol function", "Activater function", "Disactiver function")
+
+        if not all(callable(panel_callbacks[callback]) for callback in required_callbacks):
+            print("Cannot open the edit panel: task panel callbacks are not configured.")
+            return False
+
+        app_state_controller.app_tab = "add_new_task_panel"
+        app_state_controller.task_panel_is_active = True
+        panel_callbacks["Disactiver function"]()
+
+        self.add_new_task_panel = AddNewTaskPanel(panel_callbacks["Activater function"],
+                                                  self.show_add_new_task_viewer,
+                                                  self.store_new_task_created,
+                                                  panel_callbacks["Protocol function"],
+                                                  self.fonts,
+                                                  task_to_edit=task_id,
+                                                  update_task_function=self.update_task_created)
+        return True
     
     # Load all the tasks, then clasificate in tabs
     #! This functions also works like data updater 
