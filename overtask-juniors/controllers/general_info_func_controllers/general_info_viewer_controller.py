@@ -1,6 +1,6 @@
 from customtkinter import CTkLabel, CTkButton
 from controllers.app_controllers.viewer_frame_controller import ViewerFrameController
-from theme import get_color
+from theme import get_color, get_button_style
 
 # Defining GeneralInfoViewerController class
 class GeneralInfoViewerController(ViewerFrameController):
@@ -68,13 +68,9 @@ class GeneralInfoViewerController(ViewerFrameController):
                                               height=32,
                                               text="EDIT",
                                               font=self.fonts["font_size_14"],
-                                              text_color=get_color("text_primary"),
-                                              fg_color=get_color("edit_settings"),
-                                              hover_color=get_color("edit_settings_hover"),
-                                              border_width=get_color("border_width"),
-                                              border_color=get_color("yellow_border"),
                                               corner_radius=8,
-                                              command=open_settings_function)
+                                              command=open_settings_function,
+                                              **get_button_style("settings"))
         self.edit_settings_button.place(relx=1.0, x=-12, rely=0.5, anchor="e")
         
         

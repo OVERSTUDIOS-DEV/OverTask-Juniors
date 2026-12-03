@@ -1,6 +1,6 @@
 from customtkinter import CTkButton, CTkLabel, CTkFrame, CTkToplevel
 from helpers import get_list_of_font_sizes
-from theme import get_color
+from theme import get_color, get_button_style
 from controllers.app_controllers.app_state_controller import app_state_controller
 from controllers.add_new_task_func_controllers.add_new_task_controller import AddNewTaskController
 from controllers.week_func_controllers.week_controller import WeekController
@@ -55,8 +55,7 @@ class MainMenuFrame(CTkFrame):
         self.add_new_task_button = CTkButton(self,
                                         text="ADD NEW TASK",
                                         font=self.app_fonts["font_size_20"],
-                                        text_color=get_color("text_primary"),
-                                        fg_color=get_color("surface"),
+                                        **get_button_style("neutral"),
                                         width=200,
                                         height=60,
                                         corner_radius=10,
@@ -68,8 +67,7 @@ class MainMenuFrame(CTkFrame):
         self.week_button = CTkButton(self,
                                 text="WEEK",
                                 font=self.app_fonts["font_size_20"],
-                                text_color=get_color("text_primary"),
-                                fg_color=get_color("surface"),
+                                **get_button_style("neutral"),
                                 width=200,
                                 height=60,
                                 corner_radius=10,
@@ -81,8 +79,7 @@ class MainMenuFrame(CTkFrame):
         self.info_button = CTkButton(self,
                                 text="INFO",
                                 font=self.app_fonts["font_size_20"],
-                                text_color=get_color("text_primary"),
-                                fg_color=get_color("surface"),
+                                **get_button_style("neutral"),
                                 width=200,
                                 height=60,
                                 corner_radius=10,

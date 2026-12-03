@@ -1,7 +1,7 @@
 from customtkinter import CTkToplevel, CTkLabel, CTkButton, CTkFrame, CTkEntry, CTkOptionMenu
 from helpers import get_list_of_font_sizes
 from controllers.app_controllers.app_state_controller import app_state_controller
-from theme import get_color, get_available_themes, get_theme_name
+from theme import get_color, get_available_themes, get_theme_name, get_button_style, get_option_menu_style
 
 # GeneralInfoSettingsPanelController keeps a single settings window open.
 class GeneralInfoSettingsPanelController:
@@ -106,13 +106,7 @@ class GeneralInfoSettingsPanel(CTkToplevel):
                                           height=40,
                                           font=self.fonts["font_size_14"],
                                           dropdown_font=self.fonts["font_size_14"],
-                                          fg_color=get_color("input_bg"),
-                                          button_color=get_color("surface"),
-                                          text_color=get_color("text_primary"),
-                                          dropdown_fg_color=get_color("input_bg"),
-                                          dropdown_text_color=get_color("text_primary"),
-                                          dropdown_hover_color=get_color("dropdown_hover"),
-                                          button_hover_color=get_color("option_menu_hover"))
+                                          **get_option_menu_style(include_dropdown_text=True))
         self.theme_option.set(current_theme_label)
         self.theme_option.place(relx=0.5, y=255, anchor="center")
 
@@ -127,13 +121,9 @@ class GeneralInfoSettingsPanel(CTkToplevel):
                                 height=40,
                                 text="SAVE",
                                 font=self.fonts["font_size_14"],
-                                text_color=get_color("text_primary"),
-                                fg_color=get_color("complete"),
-                                hover_color=get_color("complete_hover"),
-                                border_width=get_color("border_width"),
-                                border_color=get_color("green_border"),
                                 corner_radius=10,
-                                command=self.save_settings)
+                                command=self.save_settings,
+                                **get_button_style("success"))
         save_button.place(relx=0.5, x=-95, y=350, anchor="center")
 
         cancel_button = CTkButton(self.settings_panel_main_frame,
@@ -141,13 +131,9 @@ class GeneralInfoSettingsPanel(CTkToplevel):
                                   height=40,
                                   text="CANCEL",
                                   font=self.fonts["font_size_14"],
-                                  text_color=get_color("text_primary"),
-                                  fg_color=get_color("edit"),
-                                  hover_color=get_color("edit_hover"),
-                                  border_width=get_color("border_width"),
-                                 border_color=get_color("red_border"),
                                   corner_radius=10,
-                                  command=self.close_panel)
+                                  command=self.close_panel,
+                                  **get_button_style("edit"))
         cancel_button.place(relx=0.5, x=95, y=350, anchor="center")
 
     # -------------------------------------------------------------------------

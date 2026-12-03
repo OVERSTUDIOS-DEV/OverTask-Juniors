@@ -167,6 +167,20 @@ DEFAULT_THEME_NAME = "ocean"
 # Compatibility aliases used by previously saved values or external code.
 THEME_ALIASES = {"dark": "ocean"}
 
+# Semantic button roles. Widgets pass a role to get_button_style() instead of repeating
+# foreground, hover, border width and border colour parameters in every panel.
+# Add new roles here when a new button meaning appears (for example "warning").
+BUTTON_STYLES = {
+    "success": {"fg": "complete", "hover": "complete_hover", "border": "green_border"},
+    "danger": {"fg": "danger", "hover": "danger_hover", "border": "red_border"},
+    "cancel": {"fg": "cancel_delete", "hover": "cancel_delete_hover", "border": "green_border"},
+    "edit_task": {"fg": "edit_task", "hover": "edit_task_hover", "border": "yellow_border"},
+    "edit": {"fg": "edit", "hover": "edit_hover", "border": "red_border"},
+    "settings": {"fg": "edit_settings", "hover": "edit_settings_hover", "border": "yellow_border"},
+    "neutral": {"fg": "surface"},
+    "item": {"fg": "surface", "hover": "surface_hover"}
+}
+
 # Active palette name. It is updated by apply_theme().
 _active_theme_name = DEFAULT_THEME_NAME
 
@@ -186,9 +200,48 @@ def get_theme_name() -> str:
 def get_available_themes() -> dict:
     return {name : theme["label"] for name, theme in THEMES.items()}
 
+# Return any token from the active theme. Use this for non-colour values such as
+# "border_width"; get_color() remains the semantic accessor for colours.
+def get_theme_value(token : str):
+    return THEMES[_active_theme_name][token]
+
 # Return a colour token from the active theme.
 def get_color(token : str) -> str:
-    return THEMES[_active_theme_name][token]
+    return get_theme_value(token)
+
+# Return ready-to-use CTkButton parameters for a semantic role.
+# "neutral" and "item" omit borders; action roles add the shared border width and their
+# role-specific border colour. background_token is used when the button sits on a
+# surface and needs an explicit bg_color (as in the task info panel).
+def get_button_style(style_name : str, background_token=None) -> dict:
+    style = BUTTON_STYLES[style_name]
+    button_style = {"text_color": get_color("text_primary"),
+                    "fg_color": get_color(style["fg"])}
+
+    if "hover" in style:
+        button_style["hover_color"] = get_color(style["hover"])
+    if "border" in style:
+        button_style["border_width"] = get_theme_value("border_width")
+        button_style["border_color"] = get_color(style["border"])
+    if background_token is not None:
+        button_style["bg_color"] = get_color(background_token)
+
+    return button_style
+
+# Return the shared theme parameters for option menus. Settings menus additionally set
+# an explicit dropdown text colour; the task form menus keep their previous behaviour.
+def get_option_menu_style(include_dropdown_text=False) -> dict:
+    option_menu_style = {"fg_color": get_color("input_bg"),
+                         "button_color": get_color("surface"),
+                         "button_hover_color": get_color("option_menu_hover"),
+                         "text_color": get_color("text_primary"),
+                         "dropdown_fg_color": get_color("input_bg"),
+                         "dropdown_hover_color": get_color("dropdown_hover")}
+
+    if include_dropdown_text:
+        option_menu_style["dropdown_text_color"] = get_color("text_primary")
+
+    return option_menu_style
 
 # Apply a theme id and its CustomTkinter appearance mode.
 def apply_theme(theme_name) -> str:

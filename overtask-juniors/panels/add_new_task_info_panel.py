@@ -2,7 +2,7 @@ from customtkinter import CTkToplevel, CTkLabel, CTkButton, CTkFrame, CTkTextbox
 from helpers import get_list_of_font_sizes, get_specific_task_of_the_week
 from controllers.app_controllers.app_state_controller import app_state_controller
 from controllers.data_controllers.weekly_data_controller import complete_a_task_and_update_weekly_data
-from theme import get_color
+from theme import get_color, get_button_style
 
 # AddNewTaskInfoPanelController class manages the state of the Add New Task Info Panel.
 class AddNewTaskInfoPanelController:
@@ -138,42 +138,27 @@ class AddNewTaskInfoPanel(CTkToplevel):
                                         height=40,
                                         text="COMPLETE",
                                         font=self.fonts["font_size_14"],
-                                        text_color=get_color("text_primary"),
-                                        fg_color=get_color("complete"),
-                                        border_width=get_color("border_width"),
-                                        border_color=get_color("green_border"),
                                         corner_radius=10,
-                                        hover_color=get_color("complete_hover"),
-                                        bg_color=get_color("surface"),
-                                        command=lambda: self.comoplete_task_and_close_the_window())
+                                        command=lambda: self.comoplete_task_and_close_the_window(),
+                                        **get_button_style("success", background_token="surface"))
 
         edit_task_button = CTkButton(master=self.add_new_task_panel_main_frame,
                                      width=135,
                                      height=40,
                                      text="EDIT",
                                      font=self.fonts["font_size_14"],
-                                     text_color=get_color("text_primary"),
-                                     fg_color=get_color("edit_task"),
-                                     border_width=get_color("border_width"),
-                                     border_color=get_color("yellow_border"),
                                      corner_radius=10,
-                                     hover_color=get_color("edit_task_hover"),
-                                     bg_color=get_color("surface"),
-                                     command=lambda: self.edit_task_and_close_the_window())
+                                     command=lambda: self.edit_task_and_close_the_window(),
+                                     **get_button_style("edit_task", background_token="surface"))
 
         delete_task_button = CTkButton(master=self.add_new_task_panel_main_frame,
                                        width=135,
                                        height=40,
                                        text="DELETE",
                                        font=self.fonts["font_size_14"],
-                                       text_color=get_color("text_primary"),
-                                       fg_color=get_color("danger"),
-                                       border_width=get_color("border_width"),
-                                       border_color=get_color("red_border"),
                                        corner_radius=10,
-                                       hover_color=get_color("danger_hover"),
-                                       bg_color=get_color("surface"),
-                                       command=lambda: self.show_delete_confirmation())
+                                       command=lambda: self.show_delete_confirmation(),
+                                       **get_button_style("danger", background_token="surface"))
 
         self.action_buttons = [complete_task_button, edit_task_button, delete_task_button]
         self.place_action_buttons()
@@ -248,28 +233,18 @@ class AddNewTaskInfoPanel(CTkToplevel):
                                    height=40,
                                    text="SÍ",
                                    font=self.fonts["font_size_14"],
-                                   text_color=get_color("text_primary"),
-                                   fg_color=get_color("danger"),
-                                   border_width=get_color("border_width"),
-                                   border_color=get_color("red_border"),
                                    corner_radius=10,
-                                   hover_color=get_color("danger_hover"),
-                                   bg_color=get_color("surface"),
-                                   command=lambda: self.delete_task_and_close_the_window())
+                                   command=lambda: self.delete_task_and_close_the_window(),
+                                   **get_button_style("danger", background_token="surface"))
 
         cancel_button = CTkButton(master=self.add_new_task_panel_main_frame,
                                   width=170,
                                   height=40,
                                   text="NO",
                                   font=self.fonts["font_size_14"],
-                                  text_color=get_color("text_primary"),
-                                  fg_color=get_color("cancel_delete"),
-                                  border_width=get_color("border_width"),
-                                  border_color=get_color("green_border"),
                                   corner_radius=10,
-                                  hover_color=get_color("cancel_delete_hover"),
-                                  bg_color=get_color("surface"),
-                                  command=lambda: self.hide_delete_confirmation())
+                                  command=lambda: self.hide_delete_confirmation(),
+                                  **get_button_style("cancel", background_token="surface"))
 
         confirmation_label.place(relx=0.5, y=330, anchor="center")
         confirm_button.place(relx=0.5, x=-92.5, y=380, anchor="center")
