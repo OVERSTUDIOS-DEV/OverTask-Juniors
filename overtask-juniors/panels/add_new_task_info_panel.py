@@ -1,3 +1,4 @@
+from tkinter import TclError
 from customtkinter import CTkToplevel, CTkLabel, CTkButton, CTkFrame, CTkTextbox
 from helpers import get_list_of_font_sizes, get_specific_task_of_the_week
 from controllers.app_controllers.app_state_controller import app_state_controller
@@ -21,6 +22,12 @@ class AddNewTaskInfoPanelController:
     def get_open_panel(self, task_id):
         panel = self.open_panels.get(task_id)
         if panel is None:
+            return None
+
+        # A panel that is already closing stays hidden until its deferred destroy
+        # runs, so it must not be reused or focused again.
+        if getattr(panel, "is_closed", False):
+            self.open_panels.pop(task_id, None)
             return None
 
         try:
@@ -59,6 +66,9 @@ class AddNewTaskInfoPanel(CTkToplevel):
         self.fonts = get_list_of_font_sizes()
         self.delete_confirmation_widgets = []
         self.is_closed = False
+        self._destroy_after_id = None
+        self._tracked_after_ids = set()
+        self._edit_transition_in_progress = False
             
         self.title("Task Info")
         self.geometry("550x500")
@@ -160,6 +170,7 @@ class AddNewTaskInfoPanel(CTkToplevel):
                                        command=lambda: self.show_delete_confirmation(),
                                        **get_button_style("danger", background_token="surface"))
 
+        self.edit_task_button = edit_task_button
         self.action_buttons = [complete_task_button, edit_task_button, delete_task_button]
         self.place_action_buttons()
 
@@ -206,14 +217,37 @@ class AddNewTaskInfoPanel(CTkToplevel):
     # The edit panel is opened first: it disables the main menu and marks the task panel
     # as active. If it cannot be opened, the info panel stays open and usable.
     def edit_task_and_close_the_window(self):
+        if self.is_closed or self._edit_transition_in_progress:
+            return
+
+        # Disable the button before creating another modal, so repeated clicks cannot
+        # queue more edit panels while this window is being hidden.
+        self._edit_transition_in_progress = True
+        try:
+            self.edit_task_button.configure(state="disabled")
+        except TclError:
+            pass
+
         if self.close_if_task_is_missing():
             return
 
-        edit_panel_opened = app_state_controller.add_new_task_controller.open_edit_task_panel(self.task_to_show_id)
+        try:
+            edit_panel_opened = app_state_controller.add_new_task_controller.open_edit_task_panel(self.task_to_show_id)
+        except TclError:
+            edit_panel_opened = False
 
         if edit_panel_opened:
+            edit_panel = getattr(app_state_controller.add_new_task_controller, "add_new_task_panel", None)
             # The edit panel already disabled the main menu, so do not re-enable it here.
-            self.close_panel(reactivate_main_menu=False)
+            # Focus moves to the edit panel, not back to the hidden info panel.
+            self.close_panel(reactivate_main_menu=False, focus_target=edit_panel)
+        else:
+            self._edit_transition_in_progress = False
+            try:
+                if self.winfo_exists():
+                    self.edit_task_button.configure(state="normal")
+            except TclError:
+                pass
 
     # Show an inline delete confirmation inside this same panel (no extra Toplevel).
     def show_delete_confirmation(self):
@@ -264,21 +298,74 @@ class AddNewTaskInfoPanel(CTkToplevel):
         app_state_controller.add_new_task_controller.delete_task_created(self.task_to_show_id)
         add_new_task_info_panel_controller.close_panels_for_task(self.task_to_show_id)
 
+    # Move focus to another widget only while that widget still exists.
+    def _safe_focus(self, widget):
+        try:
+            if widget is not None and widget.winfo_exists():
+                widget.focus_set()
+        except TclError:
+            pass
+
+    # Cancel callbacks scheduled by this panel before destroying its widgets.
+    def _cancel_tracked_after_callbacks(self):
+        for after_id in list(self._tracked_after_ids):
+            try:
+                self.after_cancel(after_id)
+            except TclError:
+                pass
+        self._tracked_after_ids.clear()
+
+    # Destroy the window only after CustomTkinter has processed its pending focus and
+    # click callbacks. The window has already been withdrawn at this point.
+    def _finalize_destroy(self):
+        self._destroy_after_id = None
+        self._cancel_tracked_after_callbacks()
+
+        try:
+            if self.winfo_exists():
+                self.destroy()
+        except TclError:
+            pass
+
+    # Defer the real destroy so internal CTkButton callbacks do not target widgets that
+    # were removed during the click that started this close.
+    def _schedule_destroy(self):
+        if self._destroy_after_id is not None:
+            return
+
+        try:
+            self._destroy_after_id = self.after(75, self._finalize_destroy)
+        except TclError:
+            self._finalize_destroy()
+
     # Centralized, idempotent close: unregister the panel, update the counter and
-    # optionally re-enable the main menu. Safe to call from the window protocol or
-    # from another panel when a task is deleted.
-    def close_panel(self, reactivate_main_menu=True):
+    # optionally re-enable the main menu. Focus is moved out safely, the window is
+    # withdrawn immediately and the real destroy is deferred.
+    def close_panel(self, reactivate_main_menu=True, focus_target=None):
         if self.is_closed:
             return
 
         self.is_closed = True
         add_new_task_info_panel_controller.unregister_panel(self.task_to_show_id, self)
-        add_new_task_info_panel_controller.number_of_panels -= 1
+        add_new_task_info_panel_controller.number_of_panels = max(
+            0, add_new_task_info_panel_controller.number_of_panels - 1
+        )
+
+        self._safe_focus(focus_target if focus_target is not None else self.master)
+
+        try:
+            self.withdraw()
+        except TclError:
+            pass
 
         if reactivate_main_menu:
-            app_state_controller.add_new_task_controller_parameters_of_open_task_panel["Activater function"]()
+            try:
+                app_state_controller.add_new_task_controller_parameters_of_open_task_panel["Activater function"]()
+            except TclError:
+                pass
 
-        self.destroy()
+        self._cancel_tracked_after_callbacks()
+        self._schedule_destroy()
 
     # Protocol function to handle the closing of the panel.
     def protocol_function(self):

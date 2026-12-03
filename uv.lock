@@ -26,7 +26,7 @@ wheels = [
 
 [[package]]
 name = "overtask-juniors"
-version = "1.0.0b1"
+version = "1.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "customtkinter" },

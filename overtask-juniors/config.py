@@ -1,23 +1,33 @@
+import sys
 from os import path
 
 # --------------------------------------------------------------------------------
 # ------------------------ APP CONFIGURATION -------------------------------------
 # --------------------------------------------------------------------------------
 
-# Define the actual directory of the application
+# Detect whether the app is running from a PyInstaller bundle.
+IS_FROZEN = bool(getattr(sys, "frozen", False))
+
+# Source directory during development.
 APP_ACTUAL_DIRECTORY = path.dirname(path.abspath(__file__))
 
-# Define the data directory path
-DATA_DIRECTORY = path.join(APP_ACTUAL_DIRECTORY, "data")
+# Read-only resources (fonts and other bundled assets) live inside the PyInstaller
+# extraction directory when frozen, and next to the source code in development.
+if IS_FROZEN:
+    RESOURCE_DIRECTORY = getattr(sys, "_MEIPASS", path.dirname(sys.executable))
+    DATA_DIRECTORY = path.join(path.dirname(sys.executable), "data")
+else:
+    RESOURCE_DIRECTORY = APP_ACTUAL_DIRECTORY
+    DATA_DIRECTORY = path.join(APP_ACTUAL_DIRECTORY, "data")
 
 # Define the general data file path
-GENERAL_DATA_PATH = path.join(APP_ACTUAL_DIRECTORY, "data", "data.json")
+GENERAL_DATA_PATH = path.join(DATA_DIRECTORY, "data.json")
 
 # Define the weekly data file path
-WEEKLY_DATA_PATH = path.join(APP_ACTUAL_DIRECTORY, "data", "weekly_data.json") 
+WEEKLY_DATA_PATH = path.join(DATA_DIRECTORY, "weekly_data.json")
 
-# Define the font path
-FONT_PATH = path.join(APP_ACTUAL_DIRECTORY, "fonts", "HammersmithOne-Regular.ttf")
+# Define the font path (read-only resource)
+FONT_PATH = path.join(RESOURCE_DIRECTORY, "fonts", "HammersmithOne-Regular.ttf")
 
 
 # --------------------------------------------------------------------------------

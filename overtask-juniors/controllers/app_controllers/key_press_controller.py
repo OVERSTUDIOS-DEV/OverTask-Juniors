@@ -40,15 +40,13 @@ class KeyPressController():
                 
                 elif app_tab == "show_week_panel":
                     show_week_left_key_manager()
-                    print("left")
-            
+                              
             case "Right":
                 if app_tab == "Add new task viewer":
                     add_new_task_right_key_manager()
                 
                 elif app_tab == "show_week_panel":
                     show_week_right_key_manager()
-                    print("right")
             
 # ----------------------------------------------------------------
 # -------------------- ADD NEW TASK FUNCTIONS --------------------

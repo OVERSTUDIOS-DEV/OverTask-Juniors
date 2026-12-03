@@ -1,3 +1,4 @@
+from tkinter import TclError
 from customtkinter import CTkLabel, CTkButton
 from controllers.app_controllers.viewer_frame_controller import ViewerFrameController
 from panels.add_new_task_info_panel import AddNewTaskInfoPanel, add_new_task_info_panel_controller
@@ -44,10 +45,16 @@ class AddNewTaskViewerController(ViewerFrameController):
         # duplicate. This keeps one window per task id and avoids stale references.
         existing_panel = add_new_task_info_panel_controller.get_open_panel(task_id)
         if existing_panel is not None:
-            existing_panel.deiconify()
-            existing_panel.lift()
-            existing_panel.focus_force()
-            return
+            try:
+                existing_panel.deiconify()
+                existing_panel.lift()
+                existing_panel.focus_force()
+                return
+            except TclError:
+                add_new_task_info_panel_controller.unregister_panel(task_id, existing_panel)
+                add_new_task_info_panel_controller.number_of_panels = max(
+                    0, add_new_task_info_panel_controller.number_of_panels - 1
+                )
 
         if add_new_task_info_panel_controller.number_of_panels < 4:
             new_panel = AddNewTaskInfoPanel(task_id)

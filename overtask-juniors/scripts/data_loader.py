@@ -61,8 +61,7 @@ def load_data():
 def create_data_directory():
     try:
         mkdir(DATA_DIRECTORY)
-        print(f"Data directory created at: {DATA_DIRECTORY}")
-    
+
     except Exception as exeption:
         print(f"Error creating data directory at {DATA_DIRECTORY}: {exeption}")
         
@@ -73,7 +72,6 @@ def create_general_data_file():
         default_general_data = generate_default_general_data()
         with open(GENERAL_DATA_PATH, 'w') as file:
             dump(default_general_data, file, indent=4)
-        print(f"Data file created at: {GENERAL_DATA_PATH}")
     
     except Exception as exeption:
         print(f"Error creating data file at {GENERAL_DATA_PATH}: {exeption}")
@@ -83,7 +81,6 @@ def create_weekly_data_file():
     try:
         with open(WEEKLY_DATA_PATH, 'w') as weekly_file:
             dump(DEFAULT_WEEKLY_DATA, weekly_file, indent=4)
-        print(f"Weekly data file created at: {WEEKLY_DATA_PATH}")
     
     except Exception as exeption:
         print(f"Error creating weekly data file at {WEEKLY_DATA_PATH}: {exeption}")
@@ -100,5 +97,4 @@ def ensure_weekly_data_structure():
             
             if week_number_name not in weekly_data:
                 weekly_data[week_number_name] = {}
-                print(f"Added missing week: {week_number_name}")
         dump(weekly_data, open(WEEKLY_DATA_PATH, "w", encoding="utf-8"), indent=4)

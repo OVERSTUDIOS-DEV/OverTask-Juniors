@@ -77,7 +77,6 @@ class AddNewTaskPanel(CTkToplevel):
     
     # Initialize the add new task main frame
     def put_add_new_task_panel_main_frame(self):
-        print("step 2")
         self.add_new_task_panel_main_frame = CTkFrame(self,
                                                 width=425,
                                                 height=400,
@@ -87,7 +86,6 @@ class AddNewTaskPanel(CTkToplevel):
     
     # Run the procees of adding new task
     def start_process(self):
-        print("step 3")
         self.put_task_title()
             
     

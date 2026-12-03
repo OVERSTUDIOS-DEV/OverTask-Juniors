@@ -52,10 +52,6 @@ class AddNewTaskController:
     def load_tasks_and_tabs(self):
         self.all_tasks_of_the_actual_week_are_not_completed = classify_tasks_that_are_not_completed(get_all_task_of_actual_week())
         self.tabs = self.classify_and_return_tasks_of_the_actual_week_by_tabs()
-        
-        print(f"Tabs NOW: {self.tabs}")
-        print(f"{app_state_controller.task_tab} is the actual tab")
-        print(f"{app_state_controller.task_tab_int} is the actual tab int")
      
     # Show the add new task viewer
     #! This functions also works like visualize updater 

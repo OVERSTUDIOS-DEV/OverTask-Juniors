@@ -22,7 +22,6 @@ class WeekController:
         self.viewer_controller.clean_up_viewer_frame()
         self.viewer_controller.show_week_viewer_title()
         self.viewer_controller.show_button_weeks_of_the_app(self.all_tabs_per_month, tab_to_show)
-        print(f"show_week_viewer called with tab_to_show: {tab_to_show}")
     
     # This function classificates and retuns all the weeks of the app by tabs (each one has 4 weeks)
     def classify_and_return_weeks_of_the_app_by_tabs(self):

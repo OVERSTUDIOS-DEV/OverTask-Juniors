@@ -16,7 +16,7 @@ def initialize_app():
 # Configure the main window (CTK) of the application
 def configurate_main_window():
     main_window_configurations = CTk()
-    main_window_configurations.title("OverTask Juniors v1.0 - beta 1")
+    main_window_configurations.title("OverTask Juniors v1.0.0")
     main_window_configurations.configure(fg_color=get_color("window_bg"))
     main_window_configurations.geometry("800x500")
     main_window_configurations.resizable(False, False)
