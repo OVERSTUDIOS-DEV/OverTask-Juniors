@@ -1,6 +1,7 @@
 from customtkinter import CTkOptionMenu, CTkToplevel, CTkLabel, CTkButton, CTkFrame, CTkEntry, CTkTextbox
 from helpers import get_current_year, get_current_month, get_current_day, get_specific_task_of_the_week
 from controllers.app_controllers.app_state_controller import app_state_controller
+from theme import get_color
 
 # AddNewTaskPanel class represents the panel that allows users to add or edit a task.
 class AddNewTaskPanel(CTkToplevel):
@@ -11,7 +12,7 @@ class AddNewTaskPanel(CTkToplevel):
     # creation function. The data layer preserves created_date and "is done".
     def __init__(self, activater_function, updater_function, add_new_task_function, protocol_function, fonts,
                  task_to_edit=None, update_task_function=None):
-        super().__init__(fg_color="#223D4D")
+        super().__init__(fg_color=get_color("window_bg"))
         
         self.activater_function = activater_function
         self.updater_function = updater_function
@@ -81,7 +82,7 @@ class AddNewTaskPanel(CTkToplevel):
                                                 width=425,
                                                 height=400,
                                                 corner_radius=20,
-                                                fg_color="#3D5B6C")
+                                                fg_color=get_color("frame_bg"))
         self.add_new_task_panel_main_frame.place(x=25, y=25)
     
     # Run the procees of adding new task
@@ -110,7 +111,7 @@ class AddNewTaskPanel(CTkToplevel):
                                     placeholder_text="Put your tasks title...",
                                     font=self.fonts["font_size_14"],
                                     border_width=0,
-                                    fg_color="#223D4D")
+                                    fg_color=get_color("input_bg"))
         task_title_entry.insert(0, self.task_title)
         task_title_entry.place(relx=0.5, y=90, anchor = "center")
                 
@@ -118,8 +119,9 @@ class AddNewTaskPanel(CTkToplevel):
                                           text="OK",
                                           width=375,
                                           height=40,
-                                          fg_color="#1A2E3A",
+                                          fg_color=get_color("surface"),
                                           font=self.fonts["font_size_14"],
+                                          text_color=get_color("text_primary"),
                                           hover=0,
                                           command=lambda: self.submit_data_and_continue_process(task_title_entry.get(), "task_title", self.put_task_details))
         button_submit_title.place(relx=0.5, y=350, anchor="center")
@@ -139,7 +141,7 @@ class AddNewTaskPanel(CTkToplevel):
                                     height=100,
                                     font=self.fonts["font_size_14"],
                                     border_width=0,
-                                    fg_color="#223D4D")
+                                    fg_color=get_color("input_bg"))
         task_details_entry.insert("0.0", self.task_details)
         task_details_entry.place(relx=0.5, y=150, anchor = "center")
                 
@@ -147,8 +149,9 @@ class AddNewTaskPanel(CTkToplevel):
                                           text="OK",
                                           width=375,
                                           height=40,
-                                          fg_color="#1A2E3A",
+                                          fg_color=get_color("surface"),
                                           font=self.fonts["font_size_14"],
+                                          text_color=get_color("text_primary"),
                                           hover=0,
                                           command=lambda: self.submit_data_and_continue_process(task_details_entry.get("1.0", "end").strip(), "task_details", self.put_task_deadline))
         button_submit_details.place(relx=0.5, y=350, anchor="center")
@@ -189,35 +192,41 @@ class AddNewTaskPanel(CTkToplevel):
         
         day_opt = CTkOptionMenu(date_selector_frame,
                                         values=days, width=75,
-                                        fg_color="#223D4D",
-                                        button_color="#1A2E3A",
+                                        fg_color=get_color("input_bg"),
+                                        button_color=get_color("surface"),
+                                        button_hover_color=get_color("option_menu_hover"),
                                         font=self.fonts["font_size_14"],
+                                        text_color=get_color("text_primary"),
                                         dropdown_font=self.fonts["font_size_14"],
-                                        dropdown_fg_color="#223D4D",
-                                        dropdown_hover_color="#3D5B6C")
+                                        dropdown_fg_color=get_color("input_bg"),
+                                        dropdown_hover_color=get_color("dropdown_hover"))
         day_opt.set(initial_day)
         day_opt.pack(side="left", padx=5)
                 
                 
         month_opt = CTkOptionMenu(date_selector_frame,
                                           values=months, width=75,
-                                          fg_color="#223D4D",
-                                          button_color="#1A2E3A",
+                                          fg_color=get_color("input_bg"),
+                                          button_color=get_color("surface"),
+                                        button_hover_color=get_color("option_menu_hover"),
                                         font=self.fonts["font_size_14"],
+                                        text_color=get_color("text_primary"),
                                         dropdown_font=self.fonts["font_size_14"],
-                                        dropdown_fg_color="#223D4D",
-                                        dropdown_hover_color="#3D5B6C")
+                                        dropdown_fg_color=get_color("input_bg"),
+                                        dropdown_hover_color=get_color("dropdown_hover"))
         month_opt.set(initial_month)
         month_opt.pack(side="left", padx=5)
 
         year_opt = CTkOptionMenu(date_selector_frame,
                                          values=years, width=95,
-                                         fg_color="#223D4D",
-                                         button_color="#1A2E3A",
+                                         fg_color=get_color("input_bg"),
+                                         button_color=get_color("surface"),
+                                        button_hover_color=get_color("option_menu_hover"),
                                         font=self.fonts["font_size_14"],
+                                        text_color=get_color("text_primary"),
                                         dropdown_font=self.fonts["font_size_14"],
-                                        dropdown_fg_color="#223D4D",
-                                        dropdown_hover_color="#3D5B6C")
+                                        dropdown_fg_color=get_color("input_bg"),
+                                        dropdown_hover_color=get_color("dropdown_hover"))
         year_opt.set(initial_year)
         year_opt.pack(side="left", padx=5)
                 
@@ -225,8 +234,9 @@ class AddNewTaskPanel(CTkToplevel):
                                           text="OK",
                                           width=375,
                                           height=40,
-                                          fg_color="#1A2E3A",
+                                          fg_color=get_color("surface"),
                                           font=self.fonts["font_size_14"],
+                                          text_color=get_color("text_primary"),
                                           hover=0,
                                           command=lambda: self.submit_data_and_continue_process(f"{day_opt.get()}-{month_opt.get()}-{year_opt.get()}", "task_deadline", self.put_task_note))
         button_submit_deadline.place(relx=0.5, y=350, anchor="center")
@@ -246,7 +256,7 @@ class AddNewTaskPanel(CTkToplevel):
                                     height=100,
                                     font=self.fonts["font_size_14"],
                                     border_width=0,
-                                    fg_color="#223D4D")
+                                    fg_color=get_color("input_bg"))
         task_note_entry.insert("0.0", self.task_note)
         task_note_entry.place(relx=0.5, y=150, anchor = "center")
                 
@@ -254,8 +264,9 @@ class AddNewTaskPanel(CTkToplevel):
                                           text="OK",
                                           width=375,
                                           height=40,
-                                          fg_color="#1A2E3A",
+                                          fg_color=get_color("surface"),
                                           font=self.fonts["font_size_14"],
+                                          text_color=get_color("text_primary"),
                                           hover=0,
                                           command=lambda: self.submit_data_and_continue_process(task_note_entry.get("1.0", "end").strip(), "task_note", self.finalize_task_creation))
         button_submit_note.place(relx=0.5, y=350, anchor="center")

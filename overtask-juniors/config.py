@@ -27,6 +27,7 @@ FONT_PATH = path.join(APP_ACTUAL_DIRECTORY, "fonts", "HammersmithOne-Regular.ttf
 # Default data for the application
 DEFAULT_GENERAL_DATA = {"username": "USER",
                          "startdate": "",
+                         "theme": "ocean",
                          "total_task_recorded": 0,
                          "total_task_completed": 0,
                          "total_task_incomplete": 0,

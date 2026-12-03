@@ -1,6 +1,7 @@
 from customtkinter import CTkLabel, CTkButton
 from controllers.app_controllers.viewer_frame_controller import ViewerFrameController
 from panels.week_info_panel import WeekInfoPanel, week_info_panel_controller
+from theme import get_color
 
 # Defining WeekViewerController class
 class WeekViewerController(ViewerFrameController):
@@ -15,7 +16,7 @@ class WeekViewerController(ViewerFrameController):
         week_viewer_title = CTkLabel(self.viewer_frame,
                                                 text="WEEKS",
                                                 font=self.fonts["font_size_40"],
-                                                text_color="#FFFFFF")
+                                                text_color=get_color("text_primary"))
             
         week_viewer_title.place(relx=0.5, y=50, anchor="center")
     
@@ -29,10 +30,11 @@ class WeekViewerController(ViewerFrameController):
                 width=435,
                 height=60,
                 text=f"{week}".replace("week", "WEEK "),
-                fg_color="#1A2E3A",
+                fg_color=get_color("surface"),
                 corner_radius=10,
                 font=self.fonts["font_size_20"],
-                hover_color="#243D4D",
+                text_color=get_color("text_primary"),
+                hover_color=get_color("surface_hover"),
                 state="normal",
                 command=lambda week_id=week: self.test_buttons(week_id))
             

@@ -30,6 +30,9 @@ class AppStateController:
     
     # General info controller
     general_info_controller = None
+
+    # Interface rebuild callback used after a theme change
+    reload_interface = None
     
     
     # App tabs controller

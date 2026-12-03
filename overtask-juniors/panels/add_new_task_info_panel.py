@@ -2,6 +2,7 @@ from customtkinter import CTkToplevel, CTkLabel, CTkButton, CTkFrame, CTkTextbox
 from helpers import get_list_of_font_sizes, get_specific_task_of_the_week
 from controllers.app_controllers.app_state_controller import app_state_controller
 from controllers.data_controllers.weekly_data_controller import complete_a_task_and_update_weekly_data
+from theme import get_color
 
 # AddNewTaskInfoPanelController class manages the state of the Add New Task Info Panel.
 class AddNewTaskInfoPanelController:
@@ -51,7 +52,7 @@ class AddNewTaskInfoPanel(CTkToplevel):
     
     # Configure the Add New Task Info Panel with the specified task to show.
     def __init__(self, task_to_show : str):
-        super().__init__(fg_color="#223D4D")
+        super().__init__(fg_color=get_color("window_bg"))
 
         self.task_to_show_id = task_to_show
         self.task_to_show = get_specific_task_of_the_week(task_to_show)
@@ -81,7 +82,7 @@ class AddNewTaskInfoPanel(CTkToplevel):
                                                 width=500,
                                                 height=450,
                                                 corner_radius=20,
-                                                fg_color="#3D5B6C")
+                                                fg_color=get_color("frame_bg"))
         self.add_new_task_panel_main_frame.place(x=25, y=25)
         
     # Put Add New Task Info Panel Info Frame Configuration
@@ -90,7 +91,7 @@ class AddNewTaskInfoPanel(CTkToplevel):
                                                     width=450,
                                                     height=314,
                                                     corner_radius=20,
-                                                    fg_color="#1A2E3A")
+                                                    fg_color=get_color("surface"))
         self.add_new_task_info_panel_info_frame.place(x=25, y=111)
         
     # Put All Info of the Task
@@ -110,10 +111,10 @@ class AddNewTaskInfoPanel(CTkToplevel):
                                   width=400,
                                   height=80,
                                   font=self.fonts["font_size_14"],
-                                  fg_color="#1A2E3A",
+                                  fg_color=get_color("surface"),
                                   border_width=0,
-                                  scrollbar_button_color="#3D5B6C",
-                                  scrollbar_button_hover_color="#2C495C",)
+                                  scrollbar_button_color=get_color("scrollbar"),
+                                  scrollbar_button_hover_color=get_color("scrollbar_hover"),)
         
         task_details.insert("0.0", self.task_to_show["details"])
         task_details.configure(state="disabled")
@@ -137,10 +138,13 @@ class AddNewTaskInfoPanel(CTkToplevel):
                                         height=40,
                                         text="COMPLETE",
                                         font=self.fonts["font_size_14"],
-                                        fg_color="#54967A",
+                                        text_color=get_color("text_primary"),
+                                        fg_color=get_color("complete"),
+                                        border_width=get_color("border_width"),
+                                        border_color=get_color("green_border"),
                                         corner_radius=10,
-                                        hover_color="#61A78A",
-                                        bg_color="#1A2E3A",
+                                        hover_color=get_color("complete_hover"),
+                                        bg_color=get_color("surface"),
                                         command=lambda: self.comoplete_task_and_close_the_window())
 
         edit_task_button = CTkButton(master=self.add_new_task_panel_main_frame,
@@ -148,10 +152,13 @@ class AddNewTaskInfoPanel(CTkToplevel):
                                      height=40,
                                      text="EDIT",
                                      font=self.fonts["font_size_14"],
-                                     fg_color="#2F5166",
+                                     text_color=get_color("text_primary"),
+                                     fg_color=get_color("edit_task"),
+                                     border_width=get_color("border_width"),
+                                     border_color=get_color("yellow_border"),
                                      corner_radius=10,
-                                     hover_color="#355B72",
-                                     bg_color="#1A2E3A",
+                                     hover_color=get_color("edit_task_hover"),
+                                     bg_color=get_color("surface"),
                                      command=lambda: self.edit_task_and_close_the_window())
 
         delete_task_button = CTkButton(master=self.add_new_task_panel_main_frame,
@@ -159,10 +166,13 @@ class AddNewTaskInfoPanel(CTkToplevel):
                                        height=40,
                                        text="DELETE",
                                        font=self.fonts["font_size_14"],
-                                       fg_color="#7A3B3B",
+                                       text_color=get_color("text_primary"),
+                                       fg_color=get_color("danger"),
+                                       border_width=get_color("border_width"),
+                                       border_color=get_color("red_border"),
                                        corner_radius=10,
-                                       hover_color="#8F4747",
-                                       bg_color="#1A2E3A",
+                                       hover_color=get_color("danger_hover"),
+                                       bg_color=get_color("surface"),
                                        command=lambda: self.show_delete_confirmation())
 
         self.action_buttons = [complete_task_button, edit_task_button, delete_task_button]
@@ -231,17 +241,20 @@ class AddNewTaskInfoPanel(CTkToplevel):
         confirmation_label = CTkLabel(master=self.add_new_task_panel_main_frame,
                                       text="¿BORRAR ESTA TAREA?",
                                       font=self.fonts["font_size_20"],
-                                      bg_color="#1A2E3A")
+                                      bg_color=get_color("surface"))
 
         confirm_button = CTkButton(master=self.add_new_task_panel_main_frame,
                                    width=170,
                                    height=40,
                                    text="SÍ",
                                    font=self.fonts["font_size_14"],
-                                   fg_color="#7A3B3B",
+                                   text_color=get_color("text_primary"),
+                                   fg_color=get_color("danger"),
+                                   border_width=get_color("border_width"),
+                                   border_color=get_color("red_border"),
                                    corner_radius=10,
-                                   hover_color="#8F4747",
-                                   bg_color="#1A2E3A",
+                                   hover_color=get_color("danger_hover"),
+                                   bg_color=get_color("surface"),
                                    command=lambda: self.delete_task_and_close_the_window())
 
         cancel_button = CTkButton(master=self.add_new_task_panel_main_frame,
@@ -249,10 +262,13 @@ class AddNewTaskInfoPanel(CTkToplevel):
                                   height=40,
                                   text="NO",
                                   font=self.fonts["font_size_14"],
-                                  fg_color="#2F5166",
+                                  text_color=get_color("text_primary"),
+                                  fg_color=get_color("cancel_delete"),
+                                  border_width=get_color("border_width"),
+                                  border_color=get_color("green_border"),
                                   corner_radius=10,
-                                  hover_color="#355B72",
-                                  bg_color="#1A2E3A",
+                                  hover_color=get_color("cancel_delete_hover"),
+                                  bg_color=get_color("surface"),
                                   command=lambda: self.hide_delete_confirmation())
 
         confirmation_label.place(relx=0.5, y=330, anchor="center")

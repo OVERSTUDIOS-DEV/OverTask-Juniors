@@ -2,6 +2,7 @@ from customtkinter import CTkLabel, CTkButton
 from controllers.app_controllers.viewer_frame_controller import ViewerFrameController
 from panels.add_new_task_info_panel import AddNewTaskInfoPanel, add_new_task_info_panel_controller
 from controllers.app_controllers.app_state_controller import app_state_controller
+from theme import get_color
 
 # Defining add New Task Viewer Controller class 
 class AddNewTaskViewerController(ViewerFrameController):
@@ -17,7 +18,7 @@ class AddNewTaskViewerController(ViewerFrameController):
         add_new_task_viewer_title = CTkLabel(self.viewer_frame,
                                                 text="YOUR TASKS",
                                                 font=self.fonts["font_size_40"],
-                                                text_color="#FFFFFF")
+                                                text_color=get_color("text_primary"))
             
         add_new_task_viewer_title.place(relx=0.5, y=50, anchor="center")
     
@@ -30,10 +31,11 @@ class AddNewTaskViewerController(ViewerFrameController):
                 width=435,
                 height=60,
                 text=all_tasks[task]["title"],
-                fg_color="#1A2E3A",
+                fg_color=get_color("surface"),
                 corner_radius=10,
                 font=self.fonts["font_size_20"],
-                hover_color="#243D4D",
+                text_color=get_color("text_primary"),
+                hover_color=get_color("surface_hover"),
                 state="normal",
                 command=lambda name=task: self.test_buttons(name))
             task_button.place(x=25, y=(111 + 85 * cycle))

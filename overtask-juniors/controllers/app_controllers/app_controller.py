@@ -23,6 +23,8 @@ def show_main_menu(main_window: CTk):
     app_main_menu_frame = MainMenuFrame(main_window, app_viewer_frame)
     app_main_menu_frame.place(x=25, y=25)
 
+    return app_main_menu_frame
+
 # Clear all widgets from the main window
 def clear_window(main_window: CTk):
     for widget in main_window.winfo_children():

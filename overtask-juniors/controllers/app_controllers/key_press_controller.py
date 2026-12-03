@@ -7,7 +7,7 @@ class KeyPressController():
     
     # Define all the keys that the application will use during execution
     def __init__(self):
-        self.all_keys = ["Return", "Escape", "Left", "Right", "F3", "Enter"]
+        self.all_keys = ["Return", "Escape", "Left", "Right", "F3", "Enter", "KP_Enter"]
         
     # This function filters the key that the user has pressed
     def filter_pressed_key(self, key):
@@ -25,9 +25,14 @@ class KeyPressController():
     #TODO: Add more key features to the application; currently, functionality is limited to the "Add new task viewer" view and the "Week viewer" view.
     def manage_function(self, app_tab, key):
         match key:
-            case "Return":          
+            case "Return" | "Enter" | "KP_Enter":
                 if app_tab == "Add new task viewer":
                     add_new_task_return_key_manager()
+
+                elif app_tab == "show_info_panel" and app_state_controller.general_info_controller is not None:
+                    # The settings modal changes app_tab while open, so this branch is
+                    # only reached from the General Info viewer, never from the modal.
+                    app_state_controller.general_info_controller.open_general_info_settings_panel()
                    
             case "Left":
                 if app_tab == "Add new task viewer":

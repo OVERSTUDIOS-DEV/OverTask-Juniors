@@ -1,5 +1,6 @@
 from customtkinter import CTkToplevel, CTkLabel, CTkFrame
 from helpers import get_list_of_font_sizes, get_all_info_of_specific_week
+from theme import get_color
 
 # WeekInfoPanelController class manages the state of the Week Info Panel.
 class WeekInfoPanelController:
@@ -13,7 +14,7 @@ class WeekInfoPanel(CTkToplevel):
     
     # Configure the Week Info Panel with the specified week to show.
     def __init__(self, week_to_show : str):
-        super().__init__(fg_color="#223D4D")
+        super().__init__(fg_color=get_color("window_bg"))
         self.week_to_show = week_to_show
         self.fonts = get_list_of_font_sizes()
             
@@ -41,7 +42,7 @@ class WeekInfoPanel(CTkToplevel):
                                                 width=475,
                                                 height=450,
                                                 corner_radius=20,
-                                                fg_color="#3D5B6C")
+                                                fg_color=get_color("frame_bg"))
         self.week_info_panel_main_frame.place(x=25, y=25)
     
     # Put Week Info Panel Info Frame Configuration
@@ -50,7 +51,7 @@ class WeekInfoPanel(CTkToplevel):
                                                     width=425,
                                                     height=314,
                                                     corner_radius=20,
-                                                    fg_color="#1A2E3A")
+                                                    fg_color=get_color("surface"))
         self.week_info_panel_info_frame.place(x=25, y=111)
     
     # Put All Info of the Week
